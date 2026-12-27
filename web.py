@@ -1,12 +1,13 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 import socket
 import threading
 
-TCP_HOST = "127.0.0.1"
-TCP_PORT = 5050
-WEB_HOST = "127.0.0.1"
-WEB_PORT = 8000
+TCP_HOST = os.environ.get("TCP_HOST", "127.0.0.1")
+TCP_PORT = int(os.environ.get("TCP_PORT", "5050"))
+WEB_HOST = os.environ.get("HOST", "127.0.0.1")
+WEB_PORT = int(os.environ.get("PORT", "8000"))
 
 tcp_lock = threading.Lock()
 
@@ -262,8 +263,20 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def do_HEAD(self):
+        if self.path in ("/", "/index.html", "/healthz"):
+            self.send_response(200)
+            content_type = "application/json; charset=utf-8" if self.path == "/healthz" else "text/html; charset=utf-8"
+            self.send_header("Content-Type", content_type)
+            self.end_headers()
+        else:
+            self.send_response(404)
+            self.end_headers()
+
     def do_GET(self):
-        if self.path == "/" or self.path == "/index.html":
+        if self.path == "/healthz":
+            self.send_json(200, {"status": "ok"})
+        elif self.path == "/" or self.path == "/index.html":
             body = HTML_PAGE.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -297,9 +310,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(502, {"reply": "Cannot reach server. Start server.py first."})
 
     def log_message(self, format, *args):
-        print(f"[web] {self.address_string()} - {format % args}")
+        print(f"[web] {self.address_string()} - {format % args}", flush=True)
 
 
 if __name__ == "__main__":
-    print(f"Web UI running at http://{WEB_HOST}:{WEB_PORT}")
+    print(f"Web UI running at http://{WEB_HOST}:{WEB_PORT}", flush=True)
     ThreadingHTTPServer((WEB_HOST, WEB_PORT), Handler).serve_forever()

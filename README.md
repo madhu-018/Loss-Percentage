@@ -57,3 +57,15 @@ A loss percentage calculator built with a Python client-server architecture and 
 | --- | --- | --- |
 | `POST` | `/api/calculate` | JSON body `{ "name", "cp", "sp" }`; calculates loss, saves it, and returns `{ "reply" }`. |
 | `GET` | `/api/history` | Returns the 10 most recent records in `{ "reply" }`. |
+| `GET` | `/healthz` | Returns `{ "status": "ok" }` for health checks. |
+
+## Deploy on Render
+
+This repository includes `render.yaml` and `start.py` to run both `server.py` (internal TCP on `127.0.0.1:5050`) and `web.py` (bound to `0.0.0.0:$PORT`) inside a single Render Web Service.
+
+- **Build Command:** `python --version`
+- **Start Command:** `python start.py`
+- **Health Check Path:** `/healthz`
+
+> Note: Render's free plan uses an ephemeral filesystem, so `loss.db` resets whenever the service restarts or redeploys.
+

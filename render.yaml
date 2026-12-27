@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: loss-percentage
+    runtime: python
+    plan: free
+    buildCommand: python --version
+    startCommand: python start.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: HOST
+        value: "0.0.0.0"
